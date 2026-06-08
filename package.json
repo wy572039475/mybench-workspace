@@ -1,0 +1,26 @@
+{
+  "name": "testing-knowledge-base",
+  "version": "2.9.0",
+  "description": "测试人员必备知识库 Chrome 插件：测试清单、Bug模式、测试技巧、环境管理、工具箱",
+  "private": true,
+  "scripts": {
+    "lint": "eslint *.js",
+    "lint:fix": "eslint *.js --fix",
+    "format": "prettier --write \"*.{js,json,html,css,md}\"",
+    "format:check": "prettier --check \"*.{js,json,html,css,md}\"",
+    "validate": "npm run lint && npm run format:check"
+  },
+  "keywords": [
+    "chrome-extension",
+    "testing",
+    "knowledge-base",
+    "qa",
+    "bug-tracker"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5"
+  }
+}

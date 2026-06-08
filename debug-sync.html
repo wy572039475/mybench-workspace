@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>同步页面诊断工具</title>
+  <style>
+    body {
+      font-family: monospace;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .error { color: red; }
+    .success { color: green; }
+    .warning { color: orange; }
+    .info { color: blue; }
+    pre {
+      background: #f5f5f5;
+      padding: 10px;
+      border-radius: 3px;
+      overflow-x: auto;
+    }
+    button {
+      padding: 10px 20px;
+      background: #6366F1;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #4F46E5;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 同步页面诊断工具</h1>
+
+  <div class="section">
+    <h2>步骤1：重新加载插件</h2>
+    <p>请按照以下步骤操作：</p>
+    <ol>
+      <li>打开 Chrome 扩展管理页面（chrome://extensions/）</li>
+      <li>找到"测试知识库"扩展</li>
+      <li>点击"重新加载"按钮（刷新图标）</li>
+      <li>或者先关闭扩展，再重新启用</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>步骤2：清除缓存并检查</h2>
+    <ol>
+      <li>在插件页面右键点击"检查"</li>
+      <li>在开发者工具中，右键点击刷新按钮</li>
+      <li>选择"清空缓存并硬性重新加载"</li>
+      <li>关闭插件，重新打开</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>步骤3：在插件控制台运行诊断脚本</h2>
+    <p>在插件页面的控制台（Console）中粘贴以下代码并回车：</p>
+    <pre>
+// 诊断脚本 - 检查同步按钮状态
+(function() {
+  console.log('=== 同步页面诊断开始 ===');
+
+  // 1. 检查同步标签页是否存在
+  const syncTab = document.getElementById('syncTab');
+  console.log('1. 同步标签页:', syncTab ? '✓ 存在' : '✗ 不存在');
+
+  if (!syncTab) {
+    console.error('❌ 严重错误：syncTab 元素不存在！');
+    return;
+  }
+
+  // 2. 检查按钮列表
+  const buttons = [
+    'testGiteeConnection',
+    'syncToGitee',
+    'syncFromGitee',
+    'viewGiteeHistory',
+    'viewGiteeBackups',
+    'openGiteeRepo',
+    'createGiteeRepoBtn'
+  ];
+
+  console.log('\n2. 按钮检查结果：');
+  buttons.forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      const styles = getComputedStyle(btn);
+      const rect = btn.getBoundingClientRect();
+      console.log(`  ✓ ${id}:`, {
+        display: styles.display,
+        visibility: styles.visibility,
+        opacity: styles.opacity,
+        offsetParent: btn.offsetParent ? '可见' : '不可见',
+        position: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+      });
+    } else {
+      console.log(`  ✗ ${id}: 不存在`);
+    }
+  });
+
+  // 3. 检查sync-settings区域
+  const syncSettings = document.querySelector('.sync-settings');
+  console.log('\n3. sync-settings 区域:', syncSettings ? '✓ 存在' : '✗ 不存在');
+
+  if (syncSettings) {
+    console.log('   内容长度:', syncSettings.innerHTML.length);
+    console.log('   子元素数量:', syncSettings.children.length);
+  }
+
+  // 4. 检查setting-actions区域
+  const settingActions = document.querySelectorAll('.setting-actions');
+  console.log('\n4. setting-actions 区域数量:', settingActions.length);
+
+  settingActions.forEach((area, index) => {
+    const styles = getComputedStyle(area);
+    console.log(`   区域 ${index + 1}:`, {
+      display: styles.display,
+      visibility: styles.visibility,
+      opacity: styles.opacity,
+      子按钮数量: area.querySelectorAll('button').length
+    });
+  });
+
+  // 5. 检查HTML是否完整
+  console.log('\n5. HTML完整性检查:');
+  console.log('   syncTab innerHTML 长度:', syncTab.innerHTML.length);
+  console.log('   是否包含"测试连接":', syncTab.innerHTML.includes('测试连接'));
+  console.log('   是否包含"备份到云端":', syncTab.innerHTML.includes('备份到云端'));
+
+  // 6. 检查页面样式
+  console.log('\n6. 页面样式检查:');
+  const syncTabStyles = getComputedStyle(syncTab);
+  console.log('   syncTab display:', syncTabStyles.display);
+  console.log('   syncTab visibility:', syncTabStyles.visibility);
+  console.log('   syncTab height:', syncTabStyles.height);
+
+  // 7. 强制显示按钮（如果存在但不可见）
+  console.log('\n7. 尝试强制显示按钮...');
+  buttons.forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.style.display = 'inline-flex';
+      btn.style.visibility = 'visible';
+      btn.style.opacity = '1';
+      btn.style.position = 'relative';
+      btn.style.zIndex = '1';
+      console.log(`   ✓ ${id} 已强制显示`);
+    }
+  });
+
+  // 强制显示setting-actions区域
+  settingActions.forEach((area, index) => {
+    area.style.display = area.style.display.includes('row') ? 'flex' : 'flex';
+    area.style.flexDirection = index === 1 ? 'row' : 'column';
+    area.style.visibility = 'visible';
+    area.style.opacity = '1';
+    console.log(`   ✓ setting-actions[${index}] 已强制显示`);
+  });
+
+  console.log('\n=== 诊断完成 ===');
+  console.log('\n如果按钮仍然不可见，请将上述结果截图或复制给开发者。');
+})();
+    </pre>
+    <button onclick="copyDiagnosticScript()">复制诊断脚本</button>
+  </div>
+
+  <div class="section">
+    <h2>步骤4：检查是否有其他扩展冲突</h2>
+    <p>某些浏览器扩展可能会干扰页面显示。尝试：</p>
+    <ol>
+      <li>打开无痕模式（Ctrl+Shift+N）</li>
+      <li>在无痕模式下加载插件并测试</li>
+      <li>如果无痕模式下正常，说明是扩展冲突</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>步骤5：检查文件版本</h2>
+    <p>确认HTML文件中是否包含按钮代码：</p>
+    <ol>
+      <li>打开 popup.html 文件</li>
+      <li>搜索 "testGiteeConnection"</li>
+      <li>确认第338-348行包含按钮定义</li>
+    </ol>
+  </div>
+
+  <script>
+    function copyDiagnosticScript() {
+      const script = document.querySelector('pre').textContent;
+      navigator.clipboard.writeText(script).then(() => {
+        alert('诊断脚本已复制到剪贴板！');
+      }).catch(err => {
+        console.error('复制失败:', err);
+      });
+    }
+  </script>
+</body>
+</html>

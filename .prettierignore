@@ -1,0 +1,6 @@
+# 忽略不需要格式化的文件
+icons/
+node_modules/
+.claude/
+*.min.js
+vendor/

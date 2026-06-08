@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>添加到文章收藏</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 480px;
+      min-height: 360px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h3 {
+      margin-bottom: 20px;
+      font-size: 18px;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fafafa;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #4A90D9;
+      box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .url-preview {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f0f7ff;
+      border: 1px solid #d0e7ff;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #4A90D9;
+      word-break: break-all;
+    }
+
+    .url-preview-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    #cancelBtn {
+      background: #f0f0f0;
+      color: #666;
+    }
+
+    #cancelBtn:hover {
+      background: #e0e0e0;
+    }
+
+    #saveBtn {
+      background: #4A90D9;
+      color: white;
+    }
+
+    #saveBtn:hover {
+      background: #3a7bc8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(74, 144, 217, 0.3);
+    }
+
+    #saveBtn:active {
+      transform: translateY(0);
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      padding: 12px 18px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      border-left: 4px solid #4caf50;
+    }
+
+    .toast.success::before {
+      content: '✅';
+      font-size: 18px;
+    }
+
+    .toast.error {
+      border-left: 4px solid #f44336;
+    }
+
+    .toast.error::before {
+      content: '❌';
+      font-size: 18px;
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3>📰 添加到文章收藏</h3>
+
+    <div class="form-group">
+      <label>文章链接</label>
+      <div class="url-preview">
+        <span class="url-preview-icon">🔗</span>
+        <span id="urlDisplay">加载中...</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="titleInput">文章标题</label>
+      <input type="text" id="titleInput" placeholder="请输入文章标题">
+    </div>
+
+    <div class="form-group">
+      <label for="categorySelect">分类</label>
+      <select id="categorySelect">
+        <option value="testing">测试相关</option>
+        <option value="tech">技术文章</option>
+        <option value="tool">工具使用</option>
+        <option value="other">其他</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="notesInput">备注（可选）</label>
+      <textarea id="notesInput" placeholder="添加备注信息..."></textarea>
+    </div>
+
+    <div class="button-group">
+      <button id="cancelBtn">取消</button>
+      <button id="saveBtn">保存文章</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="utils.js?v=2.9"></script>
+  <script src="article_picker.js?v=2.9"></script>
+</body>
+</html>

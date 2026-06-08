@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测试知识库 - 侧边栏</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    body {
+      width: 100%;
+      height: 100vh;
+      font-size: 14px;
+    }
+    .container {
+      height: 100%;
+    }
+    .content {
+      max-height: calc(100vh - 180px);
+    }
+    .sidepanel-header {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, var(--primary), #5BA3F5);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sidepanel-header-left h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .sidepanel-header-left p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    .sidepanel-add-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .sidepanel-add-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+    .sidepanel-header-right {
+      display: flex;
+      gap: 8px;
+    }
+    .stats {
+      display: flex;
+      gap: 16px;
+      padding: 12px 16px;
+      background: var(--bg-light);
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sidepanel-header">
+      <div class="sidepanel-header-left">
+        <h2>📚 测试知识库</h2>
+        <p>测试人员的效率助手</p>
+      </div>
+      <div class="sidepanel-header-right">
+        <button id="helpBtn" class="icon-btn sidepanel-add-btn" title="查看操作指引">❓</button>
+        <button id="addCurrentPageBtn" class="icon-btn sidepanel-add-btn" title="添加当前页面到文章收藏">📰</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="checklistCount">0</div>
+        <div class="stat-label">测试清单</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="bugCount">0</div>
+        <div class="stat-label">Bug模式</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="tipCount">0</div>
+        <div class="stat-label">测试技巧</div>
+      </div>
+    </div>
+
+    <!-- 搜索栏 -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索测试点、Bug模式、技巧...">
+      <button id="searchBtn">🔍</button>
+    </div>
+
+    <!-- 导航标签 -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="checklist">📋 测试清单</button>
+      <button class="tab-btn" data-tab="bugs">🐛 Bug模式</button>
+      <button class="tab-btn" data-tab="tips">💡 测试技巧</button>
+      <button class="tab-btn" data-tab="todos">✅ 待办</button>
+      <button class="tab-btn" data-tab="articles">📰 文章</button>
+      <button class="tab-btn" data-tab="ai">🤖 AI识别</button>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+      <!-- 测试清单标签页 -->
+      <div id="checklistTab" class="tab-content active">
+        <div class="tab-header">
+          <select id="categorySelect">
+            <option value="all">全部分类</option>
+          </select>
+          <button id="resetChecklistBtn" class="btn-secondary" title="重置所有勾选状态">🔄 重置</button>
+          <button id="addChecklistBtn" class="btn-primary">+ 新建清单</button>
+        </div>
+        <div id="checklistContent" class="list-content"></div>
+      </div>
+
+      <!-- Bug模式标签页 -->
+      <div id="bugsTab" class="tab-content">
+        <div class="tab-header">
+          <select id="bugCategorySelect">
+            <option value="all">全部分类</option>
+          </select>
+        </div>
+        <div id="bugsContent" class="list-content"></div>
+      </div>
+
+      <!-- 测试技巧标签页 -->
+      <div id="tipsTab" class="tab-content">
+        <div class="tab-header">
+          <select id="tipCategorySelect">
+            <option value="all">全部分类</option>
+          </select>
+        </div>
+        <div id="tipsContent" class="list-content"></div>
+      </div>
+
+      <!-- 待办事项标签页 -->
+      <div id="todosTab" class="tab-content">
+        <div class="tab-header todos-header">
+          <div class="header-left">
+            <select id="todoFilterSelect" class="category-select">
+              <option value="all">全部</option>
+              <option value="active">未完成</option>
+              <option value="completed">已完成</option>
+            </select>
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="todoSearchInput" class="search-input" placeholder="搜索待办...">
+              <button id="todoSearchClearBtn" class="search-clear-btn" title="清空搜索">✕</button>
+            </div>
+          </div>
+          <button id="clearCompletedTodosBtn" class="btn-secondary small" title="清空已完成的待办">🗑️ 清空完成</button>
+          <button id="addTodoBtn" class="btn-primary">+ 添加</button>
+        </div>
+        <div id="todosContent" class="list-content"></div>
+      </div>
+
+      <!-- 文章收藏标签页 -->
+      <div id="articlesTab" class="tab-content">
+        <div class="tab-header articles-header">
+          <select id="articleCategorySelect" class="category-select">
+            <option value="all">全部</option>
+            <option value="testing">测试相关</option>
+            <option value="tech">技术文章</option>
+            <option value="tool">工具使用</option>
+            <option value="other">其他</option>
+          </select>
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="articleSearchInput" class="search-input" placeholder="搜索文章...">
+            <button id="articleSearchClearBtn" class="search-clear-btn" title="清空搜索">✕</button>
+          </div>
+          <button id="addArticleCategoryBtn" class="icon-btn" title="添加分类">➕</button>
+          <button id="addArticleBtn" class="btn-primary" title="请在弹窗中添加文章">+ 添加</button>
+        </div>
+        <div id="articlesBulkActions" class="bulk-actions" style="display:none;">
+          <label class="select-all-label">
+            <input type="checkbox" id="articleSelectAll">
+            <span>全选</span>
+          </label>
+          <button id="bulkDeleteArticlesBtn" class="btn-danger small">🗑️ 删除选中</button>
+          <button id="bulkChangeArticleCategoryBtn" class="btn-secondary small">📂 改分类</button>
+          <span id="articleSelectedCount" class="selected-count">0 项</span>
+        </div>
+        <div id="articlesContent" class="list-content"></div>
+      </div>
+
+      <!-- AI识别标签页 -->
+      <div id="aiTab" class="tab-content">
+        <div class="ai-panel">
+          <!-- API配置区域 -->
+          <div class="ai-config-section">
+            <div class="ai-config-header">
+              <h3>🔑 API 配置</h3>
+              <button id="aiConfigToggle" class="btn-secondary small">展开/收起</button>
+            </div>
+            <div id="aiConfigContent" class="ai-config-content">
+              <div class="setting-group">
+                <label>AI 提供商</label>
+                <select id="aiProvider">
+                  <option value="openai">OpenAI (GPT-4o)</option>
+                  <option value="claude">Claude (Anthropic)</option>
+                  <option value="custom">自定义 API</option>
+                </select>
+              </div>
+              <div class="setting-group">
+                <label>API Key</label>
+                <input type="password" id="aiApiKey" placeholder="sk-... 或 sk-ant-...">
+                <button id="saveAiKeyBtn" class="btn-secondary small">保存</button>
+                <div id="aiKeyStatus" class="status-text"></div>
+              </div>
+              <div class="setting-group" id="aiModelGroup">
+                <label>模型</label>
+                <select id="aiModel">
+                  <option value="gpt-4o">GPT-4o</option>
+                  <option value="gpt-4o-mini">GPT-4o Mini</option>
+                </select>
+              </div>
+              <div class="setting-group" id="aiBaseUrlGroup" style="display:none;">
+                <label>API 地址</label>
+                <input type="text" id="aiBaseUrl" placeholder="https://api.openai.com/v1">
+              </div>
+            </div>
+          </div>
+
+          <!-- 页面扫描区域 -->
+          <div class="ai-scan-section">
+            <h3>📄 当前页面</h3>
+            <div id="aiPageInfo" class="ai-page-info">
+              <div class="ai-page-placeholder">请先切换到要识别的标签页</div>
+            </div>
+            <button id="aiScanBtn" class="btn-primary full-width">🎯 扫描当前页面</button>
+          </div>
+
+          <!-- 识别结果区域 -->
+          <div id="aiResultSection" class="ai-result-section" style="display:none;">
+            <h3>✨ 识别结果</h3>
+            <div id="aiResultContent" class="ai-result-content"></div>
+            <div class="ai-result-actions">
+              <button id="aiAddToListBtn" class="btn-primary">✅ 添加到清单</button>
+              <button id="aiCopyBtn" class="btn-secondary">📋 复制结果</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 搜索结果 -->
+      <div id="searchResults" class="tab-content" style="display:none;"></div>
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="footer">
+      <button id="exportBtn">📤 导出数据</button>
+      <button id="importBtn">📥 导入数据</button>
+      <button id="saveNoteBtn">📝 保存笔记</button>
+    </div>
+  </div>
+
+  <!-- 新建清单弹窗 -->
+  <div id="addChecklistModal" class="modal">
+    <div class="modal-content">
+      <h3>新建测试清单</h3>
+      <input type="text" id="newChecklistTitle" placeholder="清单标题">
+      <select id="newChecklistCategory">
+        <option value="user">用户模块</option>
+        <option value="order">订单模块</option>
+        <option value="product">商品模块</option>
+        <option value="payment">支付模块</option>
+        <option value="system">系统通用</option>
+        <option value="marketing">营销活动</option>
+        <option value="content">内容管理</option>
+        <option value="custom">自定义</option>
+      </select>
+      <textarea id="newChecklistItems" placeholder="测试项（每行一项）"></textarea>
+      <div class="modal-buttons">
+        <button id="cancelAddBtn" class="btn-secondary">取消</button>
+        <button id="confirmAddBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑待办事项弹窗 -->
+  <div id="addTodoModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="todoModalTitle">添加待办事项</h3>
+      <input type="hidden" id="todoEditId">
+      <input type="text" id="todoText" placeholder="待办事项内容..." class="modal-input-full">
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <div style="flex: 1;">
+          <label style="font-size: 12px; color: #666; margin-bottom: 4px; display: block;">优先级</label>
+          <select id="todoPriority">
+            <option value="low">低</option>
+            <option value="normal" selected>中</option>
+            <option value="high">高</option>
+          </select>
+        </div>
+        <div style="flex: 1;">
+          <label style="font-size: 12px; color: #666; margin-bottom: 4px; display: block;">截止日期（可选）</label>
+          <input type="date" id="todoDueDate" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px;">
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelTodoBtn" class="btn-secondary">取消</button>
+        <button id="confirmTodoBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帮助指引弹窗 -->
+  <div id="helpModal" class="modal">
+    <div class="modal-content help-modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>📖 测试知识库 - 操作指引</h3>
+      <div class="help-content">
+        <div class="help-section">
+          <h4>📋 测试清单</h4>
+          <p>• 勾选测试项标记完成状态，再次点击可取消勾选</p>
+          <p>• 点击清单卡片展开/收起测试项列表</p>
+          <p>• 使用"快速添加"功能可在清单末尾追加新测试项</p>
+          <p>• 支持批量选择测试项进行删除操作</p>
+          <p>• 可按分类筛选查看不同模块的测试清单</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🐛 Bug模式</h4>
+          <p>• 收集常见Bug及其解决方案，方便快速查阅</p>
+          <p>• 每个Bug包含描述、典型案例和解决方案</p>
+          <p>• 可按分类筛选查看不同类型的Bug模式</p>
+        </div>
+
+        <div class="help-section">
+          <h4>💡 测试技巧</h4>
+          <p>• 收录各类测试技巧和最佳实践</p>
+          <p>• 包含网络测试、调试技巧、自动化测试等内容</p>
+          <p>• 点击技巧卡片可展开查看详细内容</p>
+        </div>
+
+        <div class="help-section">
+          <h4>✅ 待办事项</h4>
+          <p>• 管理测试相关的待办任务</p>
+          <p>• 支持设置优先级（高/中/低）和截止日期</p>
+          <p>• 完成的待办会自动归档，可随时清空</p>
+        </div>
+
+        <div class="help-section">
+          <h4>📰 文章收藏</h4>
+          <p>• 收藏有价值的测试文章和技术文档</p>
+          <p>• 可添加分类和笔记备注</p>
+          <p>• 支持批量管理和搜索功能</p>
+          <p>• 点击浏览器右上角插件图标可快速添加当前页面</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🔗 快捷方式</h4>
+          <p>• 收藏常用的测试环境和内部系统链接</p>
+          <p>• 一键打开测试环境，无需手动输入网址</p>
+          <p>• 支持分类管理，方便快速切换</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🌐 测试环境</h4>
+          <p>• 管理各测试环境的URL和账号信息</p>
+          <p>• 支持快速打开环境链接</p>
+          <p>• 可记录账号、密码等备注信息</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🔧 工具箱</h4>
+          <p>• <strong>数据生成器</strong>：快速生成手机号、身份证、邮箱等测试数据</p>
+          <p>• <strong>元素选择器</strong>：获取页面元素的CSS选择器和XPath</p>
+          <p>• <strong>表单分析</strong>：分析页面表单字段</p>
+          <p>• <strong>计时器</strong>：测试耗时记录工具</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🤖 AI识别</h4>
+          <p>• AI自动分析当前页面，识别测试点和潜在问题</p>
+          <p>• 支持标准扫描和深度扫描两种模式</p>
+          <p>• 可将识别结果直接添加到测试清单</p>
+          <p>• 扫描历史记录，方便追溯</p>
+        </div>
+
+        <div class="help-section">
+          <h4>☁️ 数据同步</h4>
+          <p>• 支持导出/导入数据，方便跨设备迁移</p>
+          <p>• 可将数据保存到笔记平台（语雀等）</p>
+          <p>• 支持Gitee云端备份，数据安全有保障</p>
+        </div>
+
+        <div class="help-section">
+          <h4>💾 数据管理</h4>
+          <p>• 所有数据保存在浏览器本地，安全私密</p>
+          <p>• 定期使用"导出数据"功能进行备份</p>
+          <p>• 更换浏览器时可通过"导入数据"恢复</p>
+        </div>
+
+        <div class="help-shortcuts">
+          <h4>⌨️ 快捷操作</h4>
+          <ul>
+            <li><strong>Ctrl/Cmd + K</strong> - 快速聚焦搜索框</li>
+            <li><strong>ESC</strong> - 关闭弹窗</li>
+            <li><strong>点击标题栏logo</strong> - 快速返回首页</li>
+          </ul>
+        </div>
+
+        <div class="help-tip">
+          💡 <strong>小贴士</strong>：使用侧边栏模式（右键点击图标）可更高效地管理测试数据！
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="closeHelpBtn" class="btn-primary">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏的文件输入 -->
+  <input type="file" id="fileInput" accept=".json" style="display:none;">
+
+  <!-- 基础模块 -->
+  <script src="data.js?v=2.9"></script>
+  <script src="utils.js?v=2.9"></script>
+  <script src="secure-storage.js?v=2.9"></script>
+  <script src="error-handler.js?v=2.9"></script>
+  <script src="module-loader.js?v=2.9"></script>
+
+  <!-- 业务模块 -->
+  <script src="checklist-manager.js?v=2.9"></script>
+  <script src="bug-manager.js?v=2.9"></script>
+  <script src="tip-manager.js?v=2.9"></script>
+  <script src="environment-manager.js?v=2.9"></script>
+  <script src="sync.js?v=2.9"></script>
+  <script src="ai.js?v=3.2"></script>
+  <script src="gitee-storage.js?v=2.9"></script>
+  <script src="note-adapters.js?v=2.9"></script>
+  <script src="article-manager.js?v=2.9"></script>
+  <script src="todo-manager.js?v=2.9"></script>
+  <script src="quicklink-manager.js?v=2.9"></script>
+  <script src="ui-manager.js?v=2.9"></script>
+  <script src="tool-manager.js?v=2.9"></script>
+  <script src="modal-manager.js?v=2.9"></script>
+
+  <!-- 主入口 -->
+  <script src="sidepanel.js?v=2.9"></script>
+</body>
+</html>

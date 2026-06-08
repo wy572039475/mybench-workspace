@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "测试知识库",
+  "version": "2.9.0",
+  "description": "测试人员必备知识库：测试清单、Bug模式、测试技巧、环境管理、工具箱",
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "notifications",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://api.github.com/*",
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*",
+    "https://open.bigmodel.cn/*",
+    "https://*.open.bigmodel.cn/*",
+    "https://gitee.com/*",
+    "https://api.gitee.com/*",
+    "https://api.cloudflare.com/*",
+    "https://*.azure.com/*",
+    "https://*.amazonaws.com/*",
+    "https://*.deepseek.com/*",
+    "https://*.moonshot.cn/*",
+    "https://*.baichuan-ai.com/*",
+    "https://*.minimax.chat/*",
+    "https://*.zhipuai.cn/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "add-current-page": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+A",
+        "mac": "Command+Shift+A"
+      },
+      "description": "快速添加当前页面到文章收藏"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>测试知识库</title>
+  <link rel="stylesheet" href="popup.css?v=2.9">
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部工具栏 -->
+    <div class="top-bar">
+      <span class="logo">📚 测试知识库</span>
+      <div class="top-bar-right">
+        <button id="addCurrentPageBtn" class="icon-btn" title="添加当前页面到文章收藏">📰</button>
+        <button id="helpBtn" class="icon-btn help-btn" title="查看操作指引">❓</button>
+        <button id="themeToggleBtn" class="icon-btn">🌙</button>
+        <button id="closeBtn" class="icon-btn" title="关闭插件">✕</button>
+      </div>
+    </div>
+
+    <!-- 搜索栏 -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索测试点、Bug模式、技巧...">
+      <button id="searchBtn">🔍</button>
+    </div>
+
+    <!-- 导航标签 -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="checklist">📋 清单</button>
+      <button class="tab-btn" data-tab="bugs">🐛 Bug</button>
+      <button class="tab-btn" data-tab="tips">💡 技巧</button>
+      <button class="tab-btn" data-tab="todos">✅ 待办</button>
+      <button class="tab-btn" data-tab="articles">📰 文章</button>
+      <button class="tab-btn" data-tab="quicklinks">🔗 快捷</button>
+      <button class="tab-btn" data-tab="env">🌐 环境</button>
+      <button class="tab-btn" data-tab="tools">🔧 工具</button>
+      <button class="tab-btn" data-tab="ai">🤖 AI识别</button>
+      <button class="tab-btn" data-tab="sync">☁️ 同步</button>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+      <!-- 测试清单标签页 -->
+      <div id="checklistTab" class="tab-content active">
+        <div class="tab-header checklist-header">
+          <div class="header-left">
+            <div class="searchable-select" id="categorySelectWrapper">
+              <input type="text" id="categorySelectInput" placeholder="搜索分类..." value="全部分类">
+              <span class="select-clear" style="display: none;">✕</span>
+              <span class="select-arrow">▼</span>
+              <div class="select-dropdown" id="categorySelectDropdown">
+                <div class="select-option" data-value="all">📋 全部分类</div>
+              </div>
+            </div>
+          </div>
+          <div class="header-right">
+            <div id="checklistBatchActions" class="batch-actions" style="display:none;">
+              <button id="checklistSelectAllBtn" class="btn-secondary small">☑ 全选</button>
+              <button id="checklistSaveSelectedBtn" class="btn-success small">📝 保存选中</button>
+            </div>
+            <button id="toggleExpandAllBtn" class="icon-btn" title="展开/收起全部">📂</button>
+            <button id="toggleCompactBtn" class="icon-btn" title="紧凑模式">📉</button>
+            <button id="addChecklistCategoryBtn" class="icon-btn" title="添加分类">➕</button>
+            <button id="addChecklistBtn" class="btn-primary" title="新建清单">
+              <span class="btn-icon">✚</span>
+              <span class="btn-text">新建</span>
+            </button>
+          </div>
+        </div>
+        <div id="checklistContent" class="list-content"></div>
+      </div>
+
+      <!-- Bug模式标签页 -->
+      <div id="bugsTab" class="tab-content">
+        <div class="tab-header">
+          <div class="searchable-select" id="bugCategorySelectWrapper">
+            <input type="text" id="bugCategorySelectInput" placeholder="搜索分类..." value="全部分类">
+            <span class="select-clear" style="display: none;">✕</span>
+            <span class="select-arrow">▼</span>
+            <div class="select-dropdown" id="bugCategorySelectDropdown">
+              <div class="select-option" data-value="all">🐛 全部分类</div>
+            </div>
+          </div>
+          <button id="addBugCategoryBtn" class="btn-secondary" title="添加Bug分类">+ 分类</button>
+          <button id="bugSaveSelectedBtn" class="btn-success small" style="display:none;">📝 保存选中(0)</button>
+          <button id="addBugBtn" class="btn-primary">+ 添加</button>
+        </div>
+        <div id="bugsContent" class="list-content"></div>
+      </div>
+
+      <!-- 测试技巧标签页 -->
+      <div id="tipsTab" class="tab-content">
+        <div class="tab-header tips-header">
+          <div class="header-left">
+            <div class="searchable-select" id="tipCategorySelectWrapper">
+              <input type="text" id="tipCategorySelectInput" placeholder="搜索分类..." value="全部分类">
+              <span class="select-clear" style="display: none;">✕</span>
+              <span class="select-arrow">▼</span>
+              <div class="select-dropdown" id="tipCategorySelectDropdown">
+                <div class="select-option" data-value="all">💡 全部分类</div>
+              </div>
+            </div>
+            <div class="search-input-wrapper" style="position:relative;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="tipSearchInput" placeholder="搜索技巧..." class="search-input" style="padding-right:30px;">
+              <span class="select-clear tip-search-clear" style="display:none;">×</span>
+            </div>
+          </div>
+          <div class="header-right">
+            <div id="tipBatchActions" class="batch-actions" style="display:none;">
+              <button id="tipSelectAllBtn" class="btn-secondary small">☑ 全选</button>
+              <button id="tipBatchDeleteBtn" class="btn-danger small">🗑 删除(0)</button>
+              <button id="tipSaveSelectedBtn" class="btn-success small">📝 保存选中(0)</button>
+            </div>
+            <button id="toggleTipsExpandBtn" class="icon-btn" title="展开/收起全部">📂</button>
+            <button id="addTipCategoryBtn" class="icon-btn" title="添加技巧分类">➕</button>
+            <button id="addTipBtn" class="btn-primary" title="添加技巧">
+              <span class="btn-icon">✚</span>
+              <span class="btn-text">添加</span>
+            </button>
+          </div>
+        </div>
+        <div id="tipsContent" class="list-content"></div>
+      </div>
+
+      <!-- 待办事项标签页 -->
+      <div id="todosTab" class="tab-content">
+        <div class="tab-header todos-header">
+          <div class="header-left">
+            <select id="todoFilterSelect" class="category-select">
+              <option value="all">全部</option>
+              <option value="active">未完成</option>
+              <option value="completed">已完成</option>
+            </select>
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="todoSearchInput" class="search-input" placeholder="搜索待办...">
+              <button id="todoSearchClearBtn" class="search-clear-btn" title="清空搜索">✕</button>
+            </div>
+          </div>
+          <button id="clearCompletedTodosBtn" class="btn-secondary small" title="清空已完成的待办">🗑️ 清空完成</button>
+          <button id="addTodoBtn" class="btn-primary">+ 添加</button>
+        </div>
+        <div id="todosContent" class="list-content"></div>
+      </div>
+
+      <!-- 文章收藏标签页 -->
+      <div id="articlesTab" class="tab-content">
+        <div class="tab-header articles-header">
+          <div class="header-left">
+            <select id="articleCategorySelect" class="category-select">
+              <option value="all">全部</option>
+              <option value="testing">测试相关</option>
+              <option value="tech">技术文章</option>
+              <option value="tool">工具使用</option>
+              <option value="other">其他</option>
+            </select>
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="articleSearchInput" class="search-input" placeholder="搜索文章...">
+              <button id="articleSearchClearBtn" class="search-clear-btn" title="清空搜索">✕</button>
+            </div>
+          </div>
+          <button id="addArticleCategoryBtn" class="icon-btn" title="添加分类">➕</button>
+          <button id="addArticleBtn" class="btn-primary">+ 添加</button>
+        </div>
+        <div id="articlesBulkActions" class="bulk-actions" style="display:none;">
+          <label class="select-all-label">
+            <input type="checkbox" id="articleSelectAll">
+            <span>全选</span>
+          </label>
+          <button id="bulkDeleteArticlesBtn" class="btn-danger small">🗑️ 删除选中</button>
+          <button id="bulkChangeArticleCategoryBtn" class="btn-secondary small">📂 改分类</button>
+          <span id="articleSelectedCount" class="selected-count">0 项</span>
+        </div>
+        <div id="articlesContent" class="list-content"></div>
+      </div>
+
+      <!-- 快捷方式标签页 -->
+      <div id="quicklinksTab" class="tab-content">
+        <div class="tab-header quicklinks-header">
+          <div class="header-left">
+            <select id="quicklinkCategorySelect">
+              <option value="all">全部</option>
+            </select>
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="quicklinkSearchInput" placeholder="搜索名称或链接..." class="search-input">
+              <button id="quicklinkSearchClearBtn" class="search-clear-btn" title="清空搜索">✕</button>
+            </div>
+          </div>
+          <div class="header-right">
+            <button id="addQuicklinkCategoryBtn" class="icon-btn" title="添加分类">➕</button>
+            <button id="addQuicklinkBtn" class="btn-primary">+ 添加</button>
+          </div>
+        </div>
+        <div id="quicklinksBulkActions" class="bulk-actions" style="display:none;">
+          <label class="select-all-label">
+            <input type="checkbox" id="quicklinkSelectAll">
+            <span>全选</span>
+          </label>
+          <button id="bulkDeleteQuicklinksBtn" class="btn-danger small">🗑️ 删除选中</button>
+          <button id="bulkChangeCategoryBtn" class="btn-secondary small">📂 改分类</button>
+          <span id="quicklinkSelectedCount" class="selected-count">0 项</span>
+        </div>
+        <div id="quicklinksContent" class="quicklinks-grid"></div>
+      </div>
+
+      <!-- 测试环境标签页 -->
+      <div id="envTab" class="tab-content">
+        <div class="tab-header env-header">
+          <div class="header-left">
+            <select id="envCategorySelect">
+              <option value="all">全部</option>
+            </select>
+            <div class="search-input-wrapper" style="position:relative;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="envSearchInput" placeholder="搜索名称或链接..." class="search-input" style="padding-right:30px;">
+              <span class="select-clear env-search-clear" style="display:none;">×</span>
+            </div>
+          </div>
+          <div class="header-right">
+            <button id="addEnvCategoryBtn" class="icon-btn" title="添加分类">➕</button>
+            <button id="addEnvBtn" class="btn-primary">+ 添加环境</button>
+          </div>
+        </div>
+        <div id="envBulkActions" class="bulk-actions" style="display:none;">
+          <label class="select-all-label">
+            <input type="checkbox" id="envSelectAll">
+            <span>全选</span>
+          </label>
+          <button id="bulkDeleteEnvsBtn" class="btn-danger small">🗑️ 删除选中</button>
+          <button id="bulkChangeEnvCategoryBtn" class="btn-secondary small">📂 改分类</button>
+          <span id="envSelectedCount" class="selected-count">0 项</span>
+        </div>
+        <div id="envContent" class="list-content"></div>
+      </div>
+
+      <!-- 工具箱标签页 -->
+      <div id="toolsTab" class="tab-content">
+        <div id="toolsContent">
+          <div class="tools-grid">
+            <div class="tool-card" data-tool="dataGenerator">
+              <div class="tool-icon">🎲</div>
+              <div class="tool-name">数据生成器</div>
+              <div class="tool-desc">生成随机测试数据</div>
+            </div>
+            <div class="tool-card" data-tool="timer">
+              <div class="tool-icon">⏱️</div>
+              <div class="tool-name">测试计时器</div>
+              <div class="tool-desc">记录测试用时</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI识别标签页 -->
+      <div id="aiTab" class="tab-content">
+        <div class="ai-panel">
+          <!-- 顶部工具栏 -->
+          <div class="ai-toolbar">
+            <div class="ai-toolbar-left">
+              <span class="ai-title">🤖 AI 识别</span>
+            </div>
+            <div class="ai-toolbar-right">
+              <button id="aiGuideBtn" class="ai-tool-btn" title="使用说明">❓</button>
+              <button id="aiHistoryToggle" class="ai-tool-btn" title="查看历史记录">📜</button>
+              <button id="aiConfigToggle" class="ai-tool-btn" title="API 配置">⚙️</button>
+            </div>
+          </div>
+
+          <!-- API配置面板（侧边滑出） -->
+          <div id="aiConfigPanel" class="ai-config-panel" style="display:none;">
+            <div class="ai-config-panel-header">
+              <h3>🔑 API 配置</h3>
+              <button id="aiConfigCloseBtn" class="ai-close-btn">×</button>
+            </div>
+            <div class="ai-config-panel-content">
+              <div class="ai-form-group">
+                <label>AI 提供商</label>
+                <select id="aiProvider" class="ai-select">
+                  <option value="openai">OpenAI (GPT-4o)</option>
+                  <option value="claude">Claude (Anthropic)</option>
+                  <option value="zhipu">智谱AI (GLM-4)</option>
+                  <option value="custom">自定义 API</option>
+                </select>
+              </div>
+              <div class="ai-form-group">
+                <label>API Key</label>
+                <div class="ai-input-with-btn">
+                  <input type="password" id="aiApiKey" class="ai-input" placeholder="请输入 API Key">
+                  <button id="aiToggleKeyBtn" class="ai-input-btn" title="显示/隐藏">👁️</button>
+                </div>
+                <div class="ai-btn-row">
+                  <button id="saveAiKeyBtn" class="ai-btn ai-btn-primary">💾 保存配置</button>
+                  <button id="testAiConnectionBtn" class="ai-btn ai-btn-secondary">🔗 测试连接</button>
+                </div>
+                <div id="aiKeyStatus" class="ai-status-text"></div>
+              </div>
+              <div class="ai-form-group" id="aiModelGroup">
+                <label>模型</label>
+                <select id="aiModel" class="ai-select">
+                  <option value="gpt-4o">GPT-4o</option>
+                  <option value="gpt-4o-mini">GPT-4o Mini</option>
+                </select>
+              </div>
+              <div class="ai-form-group" id="aiBaseUrlGroup" style="display:none;">
+                <label>API 地址</label>
+                <input type="text" id="aiBaseUrl" class="ai-input" placeholder="https://api.openai.com/v1">
+                <div class="ai-hint">支持兼容 OpenAI 格式的 API 服务</div>
+              </div>
+              <div class="ai-security-notice">
+                🔒 API Key 仅存储在本地，直接发送给 AI 提供商
+              </div>
+            </div>
+          </div>
+
+          <!-- 主内容区域 -->
+          <div class="ai-main-content">
+            <!-- 页面信息卡片 -->
+            <div class="ai-page-card">
+              <div class="ai-page-card-header">
+                <span class="ai-page-icon">📄</span>
+                <span class="ai-page-title">当前页面</span>
+              </div>
+              <div id="aiPageInfo" class="ai-page-info">
+                <div class="ai-page-placeholder">
+                  <span class="ai-placeholder-icon">👈</span>
+                  <span class="ai-placeholder-text">请切换到要识别的标签页</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 扫描按钮卡片 -->
+            <div class="ai-scan-card">
+              <div class="ai-scan-buttons">
+                <button id="aiQuickScanBtn" class="ai-scan-btn ai-scan-quick" title="快速生成基础测试点">
+                  <span class="ai-scan-icon">⚡</span>
+                  <span class="ai-scan-text">快速</span>
+                </button>
+                <button id="aiScanBtn" class="ai-scan-btn ai-scan-standard" title="标准模式，生成完整的测试方案">
+                  <span class="ai-scan-icon">🎯</span>
+                  <span class="ai-scan-text">标准扫描</span>
+                </button>
+                <button id="aiDeepScanBtn" class="ai-scan-btn ai-scan-deep" title="深度分析，生成多维度测试建议">
+                  <span class="ai-scan-icon">🔍</span>
+                  <span class="ai-scan-text">深度</span>
+                </button>
+              </div>
+              <div class="ai-scan-hint">
+                💡 快速：基础功能 | 标准：完整方案 | 深度：多维分析
+              </div>
+            </div>
+          </div>
+
+          <!-- 识别结果区域 -->
+          <div id="aiResultSection" class="ai-result-section" style="display:none;">
+            <div class="ai-result-header">
+              <span class="ai-result-icon">✨</span>
+              <span class="ai-result-title">识别结果</span>
+              <div class="ai-result-actions-right">
+                <input type="text" id="aiResultSearchInput" class="ai-search-input" placeholder="搜索测试点...">
+                <button id="aiResultSearchClearBtn" class="ai-search-clear" style="display:none;">✕</button>
+              </div>
+            </div>
+            <div id="aiResultContent" class="ai-result-content"></div>
+            <div class="ai-result-actions">
+              <button id="aiAddMustBtn" class="ai-action-btn ai-action-must" title="添加必测项">✅ 必测</button>
+              <button id="aiAddShouldBtn" class="ai-action-btn ai-action-should" title="添加建议项">💡 建议</button>
+              <button id="aiAddAllBtn" class="ai-action-btn ai-action-all" title="添加全部">📋 全部</button>
+              <div class="ai-action-divider"></div>
+              <button id="aiRefineBtn" class="ai-action-btn" title="细化分析">🔬 细化</button>
+              <button id="aiCopyBtn" class="ai-action-btn" title="复制结果">📋 复制</button>
+              <button id="aiRescanBtn" class="ai-action-btn" title="重新扫描">🔄 重扫</button>
+            </div>
+          </div>
+
+          <!-- 历史记录面板（侧边滑出） -->
+          <div id="aiHistoryPanel" class="ai-history-panel" style="display:none;">
+            <div class="ai-history-header">
+              <span>📜 扫描历史</span>
+              <span id="aiHistoryCount" class="ai-history-count">0</span>
+              <button id="aiHistoryCloseBtn" class="ai-close-btn">×</button>
+            </div>
+            <div id="aiHistoryList" class="ai-history-list"></div>
+            <div class="ai-history-footer">
+              <button id="aiClearHistoryBtn" class="ai-btn ai-btn-danger">清空历史</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- 云端同步标签页 -->
+      <div id="syncTab" class="tab-content">
+        <!-- 子页签导航 -->
+        <div class="sync-sub-tabs">
+          <button class="sync-sub-tab-btn active" data-sync-sub-tab="cloud">☁️ 云端同步</button>
+          <button class="sync-sub-tab-btn" data-sync-sub-tab="note">📝 保存到笔记</button>
+        </div>
+
+        <!-- 云端同步子页签内容 -->
+        <div class="sync-sub-tab-content active" data-sync-sub-tab="cloud">
+          <div class="sync-panel">
+            <h3>☁️ 云端同步设置</h3>
+            <p class="help-text">使用 Gitee 仓库存储和同步数据，支持多设备使用、历史版本管理</p>
+
+          <!-- 连接状态 -->
+          <div class="connection-status" id="syncConnectionStatus">
+            <div class="status-dot" id="syncStatusDot"></div>
+            <span class="status-text" id="syncStatusText">未连接</span>
+          </div>
+
+          <div class="sync-settings" style="display: flex !important; flex-direction: column !important; gap: 16px !important; visibility: visible !important; opacity: 1 !important;">
+            <div class="setting-group" style="display: flex !important; flex-direction: column !important; gap: 6px !important; visibility: visible !important; opacity: 1 !important;">
+              <label style="display: block !important; visibility: visible !important; opacity: 1 !important;">Gitee 个人访问令牌 (Token)</label>
+              <input type="password" id="giteeToken" placeholder="请输入 Gitee Token" style="display: inline-block !important; visibility: visible !important; opacity: 1 !important;">
+              <div class="hint" style="display: block !important; visibility: visible !important; opacity: 1 !important;">获取方式：Gitee → 设置 → 私人令牌 → 生成新令牌（勾选 projects 和 repository 权限）</div>
+            </div>
+
+            <div class="setting-group" style="display: flex !important; flex-direction: column !important; gap: 6px !important; visibility: visible !important; opacity: 1 !important;">
+              <label style="display: block !important; visibility: visible !important; opacity: 1 !important;">仓库所有者</label>
+              <input type="text" id="giteeOwner" placeholder="Gitee 用户名（URL中的第一部分）" style="display: inline-block !important; visibility: visible !important; opacity: 1 !important;">
+              <div class="hint" style="display: block !important; visibility: visible !important; opacity: 1 !important;">从仓库地址获取：https://gitee.com/<strong>用户名</strong>/仓库名</div>
+            </div>
+
+            <div class="setting-group" style="display: flex !important; flex-direction: column !important; gap: 6px !important; visibility: visible !important; opacity: 1 !important;">
+              <label style="display: block !important; visibility: visible !important; opacity: 1 !important;">仓库名称</label>
+              <div style="display:flex !important; gap:8px !important; visibility: visible !important; opacity: 1 !important;">
+                <input type="text" id="giteeRepo" placeholder="输入已有仓库名称，或新仓库名称" style="flex:1 !important; display: inline-block !important; visibility: visible !important; opacity: 1 !important;">
+                <button id="createGiteeRepoBtn" class="btn-secondary small" title="创建新仓库" style="display: inline-flex !important; visibility: visible !important; opacity: 1 !important;">新建</button>
+              </div>
+            </div>
+
+            <div class="setting-group" style="display: flex !important; flex-direction: column !important; gap: 6px !important; visibility: visible !important; opacity: 1 !important;">
+              <div class="toggle-group" style="display: flex !important; align-items: center !important; gap: 8px !important; visibility: visible !important; opacity: 1 !important;">
+                <label class="toggle" style="display: inline-block !important; visibility: visible !important; opacity: 1 !important;">
+                  <input type="checkbox" id="autoSyncToggle" style="visibility: visible !important; opacity: 1 !important;">
+                  <span class="toggle-slider" style="visibility: visible !important; opacity: 1 !important;"></span>
+                </label>
+                <span class="toggle-label" style="display: inline-block !important; visibility: visible !important; opacity: 1 !important;">定时自动备份（每天一次）</span>
+              </div>
+            </div>
+
+            <div class="setting-actions" style="display: flex !important; flex-direction: column !important; gap: 8px !important; padding-top: 16px !important; margin-top: 16px !important; border-top: 1px solid #E5E7EB !important; visibility: visible !important; opacity: 1 !important;">
+              <button id="testGiteeConnection" class="btn-primary" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 10px 16px !important; background: #6366F1 !important; color: white !important; border: none !important; border-radius: 6px !important; font-size: 14px !important; cursor: pointer !important; visibility: visible !important; opacity: 1 !important; width: 100% !important; height: 40px !important;">🔗 测试连接</button>
+              <button id="syncToGitee" class="btn-success" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 10px 16px !important; background: #10B981 !important; color: white !important; border: none !important; border-radius: 6px !important; font-size: 14px !important; cursor: pointer !important; visibility: visible !important; opacity: 1 !important; width: 100% !important; height: 40px !important;">📤 备份到云端</button>
+              <button id="syncFromGitee" class="btn-secondary" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 10px 16px !important; background: #FFFFFF !important; color: #1F2937 !important; border: 1px solid #E5E7EB !important; border-radius: 6px !important; font-size: 14px !important; cursor: pointer !important; visibility: visible !important; opacity: 1 !important; width: 100% !important; height: 40px !important;">📥 从云端恢复</button>
+            </div>
+
+            <div class="setting-actions" style="display: flex !important; flex-direction: row !important; gap: 8px !important; flex-wrap: wrap !important; visibility: visible !important; opacity: 1 !important;">
+              <button id="viewGiteeHistory" class="btn-secondary small" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 6px 12px !important; background: #FFFFFF !important; color: #1F2937 !important; border: 1px solid #E5E7EB !important; border-radius: 6px !important; font-size: 12px !important; cursor: pointer !important; flex: 1 !important; min-width: 80px !important; visibility: visible !important; opacity: 1 !important; height: 36px !important;">📜 查看历史</button>
+              <button id="viewGiteeBackups" class="btn-secondary small" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 6px 12px !important; background: #FFFFFF !important; color: #1F2937 !important; border: 1px solid #E5E7EB !important; border-radius: 6px !important; font-size: 12px !important; cursor: pointer !important; flex: 1 !important; min-width: 80px !important; visibility: visible !important; opacity: 1 !important; height: 36px !important;">🗂️ 管理备份</button>
+              <button id="openGiteeRepo" class="btn-secondary small" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 6px 12px !important; background: #FFFFFF !important; color: #1F2937 !important; border: 1px solid #E5E7EB !important; border-radius: 6px !important; font-size: 12px !important; cursor: pointer !important; flex: 1 !important; min-width: 80px !important; visibility: visible !important; opacity: 1 !important; height: 36px !important;">🔗 打开仓库</button>
+            </div>
+          </div>
+
+          <!-- 同步状态显示 -->
+          <div class="sync-status" id="giteeSyncStatus"></div>
+
+          <!-- 历史记录显示区域 -->
+          <div id="historyPanel" style="display:none; margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>历史版本</strong>
+              <button id="closeHistoryBtn" style="background:none; border:none; font-size:16px; cursor:pointer;">✕</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+
+          <!-- 备份列表显示区域 -->
+          <div id="backupsPanel" style="display:none; margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>历史备份</strong>
+              <button id="closeBackupsBtn" style="background:none; border:none; font-size:16px; cursor:pointer;">✕</button>
+            </div>
+            <div id="backupsList" class="backup-list"></div>
+          </div>
+
+          <!-- 自动同步指示器 -->
+          <div class="auto-sync-status" id="autoSyncIndicator" style="display:none;">
+            <span class="sync-icon">☁️</span>
+            <span class="sync-text">已自动同步</span>
+          </div>
+
+          <div class="sync-help">
+            <h4>💡 使用说明</h4>
+            <ol>
+              <li>首次使用：输入 Token、用户名、仓库名 → 点击"测试连接"</li>
+              <li>如果仓库不存在：点击"新建"按钮创建私有仓库</li>
+              <li>日常使用：点击"备份到云端"保存数据，"从云端恢复"同步数据</li>
+              <li>定时同步：开启后每天自动备份一次，减少手动操作</li>
+              <li>查看历史：点击"查看历史"查看所有提交记录，支持版本回溯</li>
+              <li>自动清理：系统会自动保留最近30天的历史记录</li>
+            </ol>
+            <p style="color:var(--text-secondary);font-size:12px;margin-top:8px;">
+              🔒 Token 仅存储在本地，不会上传到其他服务器
+            </p>
+            </p>
+          </div>
+        </div>
+        </div>
+
+        <!-- 保存到笔记子页签内容 -->
+        <div class="sync-sub-tab-content" data-sync-sub-tab="note">
+          <div class="note-panel">
+            <h3>📝 保存到笔记</h3>
+          <p class="help-text">一键保存清单、Bug、技巧到为知笔记或语雀</p>
+
+          <!-- 连接状态 -->
+          <div class="connection-status" id="noteConnectionStatus">
+            <div class="status-dot" id="noteStatusDot"></div>
+            <span class="status-text" id="noteStatusText">未配置</span>
+          </div>
+
+          <div class="note-settings">
+            <div class="setting-group">
+              <label>笔记平台</label>
+              <select id="notePlatform">
+                <option value="">请选择平台</option>
+                <option value="wiz">为知笔记</option>
+                <option value="yuque">语雀</option>
+                <option value="notion">Notion</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label>访问令牌 (Token)</label>
+              <input type="password" id="noteToken" placeholder="请输入 Token">
+              <div class="hint" id="noteTokenHint">为知笔记：设置 → 令牌 → 生成令牌<br>语雀：个人设置 → Token → 生成新 Token（需要勾选写入权限）</div>
+            </div>
+
+            <div class="setting-group" id="noteExtraSettings" style="display:none;">
+              <!-- Notion 父页面 ID -->
+              <label id="notePageIdLabel" style="display:none;">父页面 ID (Page ID)</label>
+              <input type="text" id="notePageId" placeholder="Notion 页面 ID（从页面 URL 中获取）" style="display:none;">
+              <div class="hint" id="notePageIdHint" style="display:none;">
+                在 Notion 中打开目标页面，从 URL 中获取 ID，例如：https://notion.so/页面名-<strong>a1b2c3d4</strong>
+              </div>
+
+              <!-- 语雀知识库 ID -->
+              <label id="noteRepoIdLabel" style="display:none;">知识库 ID (Repo ID)</label>
+              <input type="text" id="noteRepoId" placeholder="语雀知识库 ID（可选，留空则使用默认知识库）" style="display:none;">
+              <div class="hint" id="noteRepoIdHint" style="display:none;">
+                可在语雀知识库设置中查看 ID，格式如：abc123
+              </div>
+            </div>
+
+            <div class="setting-actions">
+              <button id="testNoteConnection" class="btn-secondary">🔗 测试连接</button>
+              <button id="saveNoteSettings" class="btn-primary">💾 保存配置</button>
+            </div>
+
+            <p class="help-text" style="margin-top:12px;">
+              🔒 Token 仅存储在本地浏览器中，直接发送给笔记平台，不会经过其他服务器
+            </p>
+          </div>
+
+          <!-- 手动上传区域 -->
+          <div class="note-upload-section" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text);">📤 手动上传到笔记</h4>
+
+            <div class="setting-group">
+              <label>选择要上传的内容</label>
+              <select id="noteUploadType">
+                <option value="checklist">📋 测试清单（当前分类）</option>
+                <option value="all-checklists">📋 所有测试清单</option>
+                <option value="bugs">🐛 Bug 模式</option>
+                <option value="tips">💡 测试技巧</option>
+                <option value="environments">🌐 测试环境</option>
+                <option value="quicklinks">🔗 快捷方式</option>
+              </select>
+            </div>
+
+            <div class="setting-group" id="noteUploadCategoryGroup" style="display:none;">
+              <label>选择清单分类</label>
+              <select id="noteUploadCategory">
+                <option value="all">全部分类</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label>笔记标题（可选）</label>
+              <input type="text" id="noteUploadTitle" placeholder="留空则自动生成标题">
+              <div class="hint">例如：测试清单 - 用户模块</div>
+            </div>
+
+            <div class="setting-actions">
+              <button id="uploadToNote" class="btn-primary" style="background: var(--success);">📤 上传到笔记</button>
+            </div>
+          </div>
+
+          <div class="note-status" id="noteSyncStatus"></div>
+        </div>
+        </div>
+      </div>
+
+      <!-- 搜索结果 -->
+      <div id="searchResults" class="tab-content" style="display:none;"></div>
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="footer">
+      <button id="exportBtn">📤 导出</button>
+      <button id="resetBtn">🔄 清空勾选</button>
+      <button id="restoreBtn" class="btn-warning">⚠️ 恢复默认</button>
+    </div>
+  </div>
+
+  <!-- 新建/编辑清单弹窗 -->
+  <div id="addChecklistModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="checklistModalTitle">新建测试清单</h3>
+      <input type="hidden" id="checklistEditId">
+      <select id="newChecklistCategory">
+        <option value="user">用户模块</option>
+        <option value="order">订单模块</option>
+        <option value="product">商品模块</option>
+        <option value="payment">支付模块</option>
+        <option value="system">系统通用</option>
+        <option value="marketing">营销活动</option>
+        <option value="content">内容管理</option>
+        <option value="custom">自定义</option>
+      </select>
+      <input type="text" id="newChecklistTitle" placeholder="清单标题">
+      <textarea id="newChecklistItems" placeholder="测试项（每行一项）"></textarea>
+      <div class="modal-buttons">
+        <button id="cancelAddBtn" class="btn-secondary">取消</button>
+        <button id="confirmAddBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑环境弹窗 -->
+  <div id="addEnvModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="envModalTitle">添加测试环境</h3>
+      <input type="hidden" id="envEditId">
+      <input type="text" id="envName" placeholder="环境名称（如：测试环境）">
+      <input type="text" id="envUrl" placeholder="环境URL（如：https://test.example.com）">
+      <input type="text" id="envAccount" placeholder="测试账号（可选）">
+      <select id="envCategory">
+        <option value="dev">🔧 开发</option>
+        <option value="test">🧪 测试</option>
+        <option value="uat">🚀 预发布</option>
+        <option value="prod">🏭 生产</option>
+        <option value="other">📁 其他</option>
+      </select>
+      <div style="margin: 12px 0;">
+        <label style="font-size:12px;color:var(--text-secondary);">选择图标：</label>
+        <div class="emoji-grid" id="envEmojiPicker">
+          <!-- Emoji选项将由JS生成 -->
+        </div>
+        <input type="hidden" id="envIcon" value="🌐">
+        <div id="envSelectedEmoji" style="font-size:24px;text-align:center;padding:8px;">🌐</div>
+      </div>
+      <textarea id="envNotes" placeholder="备注信息（如：密码获取方式、注意事项等）" rows="3"></textarea>
+      <div class="security-notice" style="font-size:11px;color:var(--text-secondary);margin-top:8px;">
+        🔒 为保护账号安全，建议使用浏览器密码管理器保存密码
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelEnvBtn" class="btn-secondary">取消</button>
+        <button id="confirmEnvBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量改环境分类弹窗 -->
+  <div id="bulkEnvCategoryModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>批量修改分类</h3>
+      <p class="help-text">将选中的 <span id="bulkEnvCategoryCount">0</span> 个环境修改为：</p>
+      <select id="bulkEnvCategorySelect">
+        <option value="dev">🔧 开发</option>
+        <option value="test">🧪 测试</option>
+        <option value="uat">🚀 预发布</option>
+        <option value="prod">🏭 生产</option>
+        <option value="other">📁 其他</option>
+      </select>
+      <div class="modal-buttons">
+        <button id="cancelBulkEnvCategoryBtn" class="btn-secondary">取消</button>
+        <button id="confirmBulkEnvCategoryBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据生成器弹窗 -->
+  <div id="dataGeneratorModal" class="modal">
+    <div class="modal-content large">
+      <button class="modal-close-btn">&times;</button>
+      <h3>测试数据生成器</h3>
+      <div class="data-generator-grid">
+        <button class="data-btn" data-type="phone">📱 手机号</button>
+        <button class="data-btn" data-type="idcard">💳 身份证</button>
+        <button class="data-btn" data-type="email">📧 邮箱</button>
+        <button class="data-btn" data-type="name">👤 姓名</button>
+        <button class="data-btn" data-type="address">🏠 地址</button>
+        <button class="data-btn" data-type="company">🏢 公司名</button>
+        <button class="data-btn" data-type="date">📅 日期</button>
+        <button class="data-btn" data-type="number">🔢 数字</button>
+        <button class="data-btn" data-type="uuid">🆔 UUID</button>
+        <button class="data-btn" data-type="ip">🌐 IP地址</button>
+      </div>
+      <div class="generated-output">
+        <div id="generatedData">点击上方按钮生成数据</div>
+        <button id="copyGeneratedBtn" class="btn-secondary">复制</button>
+      </div>
+      <button id="closeDataGenBtn" class="btn-secondary full-width">关闭</button>
+    </div>
+  </div>
+
+  <!-- 元素选择器弹窗 -->
+  <div id="elementPickerModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>元素选择器</h3>
+      <p class="help-text">在页面上悬停元素高亮，点击复制选择器</p>
+      <button id="startPickerBtn" class="btn-primary full-width">开始选择</button>
+      <button id="stopPickerBtn" class="btn-secondary full-width" style="display:none;">停止选择</button>
+      <div class="picker-result" id="pickerResult" style="display:none;">
+        <div class="result-item">
+          <label>CSS选择器:</label>
+          <input type="text" id="cssSelector" readonly>
+        </div>
+        <div class="result-item">
+          <label>XPath:</label>
+          <input type="text" id="xpathSelector" readonly>
+        </div>
+        <button id="copySelectorBtn" class="btn-primary full-width">复制选择器</button>
+      </div>
+      <button id="closePickerBtn" class="btn-secondary full-width">关闭</button>
+    </div>
+  </div>
+
+  <!-- 添加/编辑Bug弹窗 -->
+  <div id="addBugModal" class="modal">
+    <div class="modal-content large">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="bugModalTitle">添加Bug模式</h3>
+      <input type="hidden" id="bugEditId">
+      <input type="text" id="bugTitle" placeholder="Bug标题">
+      <select id="bugCategory">
+        <option value="form">表单类</option>
+        <option value="api">接口类</option>
+        <option value="data">数据类</option>
+        <option value="security">安全类</option>
+        <option value="order">订单类</option>
+        <option value="ui">界面类</option>
+      </select>
+      <textarea id="bugDescription" placeholder="Bug描述" rows="3"></textarea>
+      <textarea id="bugExamples" placeholder="典型案例（每行一个）" rows="3"></textarea>
+      <textarea id="bugSolution" placeholder="解决方案" rows="2"></textarea>
+      <div class="modal-buttons">
+        <button id="cancelBugBtn" class="btn-secondary">取消</button>
+        <button id="confirmBugBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑技巧弹窗 -->
+  <div id="addTipModal" class="modal">
+    <div class="modal-content large">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="tipModalTitle">添加测试技巧</h3>
+      <input type="hidden" id="tipEditId">
+      <input type="text" id="tipTitle" placeholder="技巧标题">
+      <select id="tipCategory">
+        <option value="network">网络类</option>
+        <option value="debug">调试类</option>
+        <option value="automation">自动化</option>
+        <option value="api">接口测试</option>
+        <option value="performance">性能测试</option>
+        <option value="security">安全测试</option>
+        <option value="mobile">移动端</option>
+        <option value="data">数据测试</option>
+        <option value="system">通用测试</option>
+      </select>
+      <div class="rich-editor-container">
+        <div class="rich-editor-toolbar">
+          <button type="button" class="editor-btn" data-command="bold" title="加粗"><b>B</b></button>
+          <button type="button" class="editor-btn" data-command="italic" title="斜体"><i>I</i></button>
+          <button type="button" class="editor-btn" data-command="insertUnorderedList" title="无序列表">☰</button>
+          <button type="button" class="editor-btn" data-command="insertOrderedList" title="有序列表">1.</button>
+          <button type="button" class="editor-btn" data-command="formatBlock" data-value="pre" title="代码块">&lt;/&gt;</button>
+          <button type="button" class="editor-btn" data-command="formatBlock" data-value="h4" title="标题">H</button>
+          <button type="button" class="editor-btn" data-command="removeFormat" title="清除格式">✕</button>
+        </div>
+        <div id="tipContentEditor" class="rich-editor-content" contenteditable="true" placeholder="技巧内容（支持富文本格式）"></div>
+        <textarea id="tipContent" style="display:none;"></textarea>
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelTipBtn" class="btn-secondary">取消</button>
+        <button id="confirmTipBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加分类弹窗 -->
+  <div id="addCategoryModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="categoryModalTitle">添加自定义分类</h3>
+      <input type="text" id="newCategoryName" placeholder="分类名称（如：性能测试）">
+      <div class="help-text" style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">
+        💡 分类ID将自动生成
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelCategoryBtn" class="btn-secondary">取消</button>
+        <button id="confirmCategoryBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出数据选择弹窗 -->
+  <div id="exportSelectModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>📤 选择要导出的内容</h3>
+      <div class="export-select-list">
+        <label class="export-select-item">
+          <input type="checkbox" id="exportChecklists" checked>
+          <span>📋 测试清单</span>
+        </label>
+        <label class="export-select-item">
+          <input type="checkbox" id="exportBugs" checked>
+          <span>🐛 Bug模式</span>
+        </label>
+        <label class="export-select-item">
+          <input type="checkbox" id="exportTips" checked>
+          <span>💡 测试技巧</span>
+        </label>
+        <label class="export-select-item">
+          <input type="checkbox" id="exportEnvironments" checked>
+          <span>🌐 测试环境</span>
+        </label>
+        <label class="export-select-item">
+          <input type="checkbox" id="exportQuicklinks" checked>
+          <span>🔗 快捷方式</span>
+        </label>
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelExportBtn" class="btn-secondary">取消</button>
+        <button id="confirmExportBtn" class="btn-primary">📤 导出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 计时器弹窗 -->
+  <div id="timerModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>测试计时器</h3>
+      <div class="timer-display" id="timerDisplay" style="font-size: 32px; text-align: center; font-weight: bold; margin: 20px 0;">00:00:00</div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button id="startTimerBtn" class="btn-primary">开始</button>
+        <button id="pauseTimerBtn" class="btn-secondary" style="display:none;">暂停</button>
+        <button id="resumeTimerBtn" class="btn-primary" style="display:none;">继续</button>
+        <button id="stopTimerBtn" class="btn-danger" style="display:none;">停止</button>
+      </div>
+      <button id="closeTimerBtn" class="btn-secondary full-width" style="margin-top: 16px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- 添加/编辑待办事项弹窗 -->
+  <div id="addTodoModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="todoModalTitle">添加待办事项</h3>
+      <input type="hidden" id="todoEditId">
+      <input type="text" id="todoText" placeholder="待办事项内容..." class="modal-input-full">
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <div style="flex: 1;">
+          <label style="font-size: 12px; color: #666; margin-bottom: 4px; display: block;">优先级</label>
+          <select id="todoPriority">
+            <option value="low">低</option>
+            <option value="normal" selected>中</option>
+            <option value="high">高</option>
+          </select>
+        </div>
+        <div style="flex: 1;">
+          <label style="font-size: 12px; color: #666; margin-bottom: 4px; display: block;">截止日期（可选）</label>
+          <input type="date" id="todoDueDate" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px;">
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelTodoBtn" class="btn-secondary">取消</button>
+        <button id="confirmTodoBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑文章弹窗 -->
+  <div id="addArticleModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="articleModalTitle">添加文章收藏</h3>
+      <input type="hidden" id="articleEditId">
+      <input type="text" id="articleTitle" placeholder="文章标题">
+      <input type="text" id="articleUrl" placeholder="文章链接（如：https://example.com/article）">
+      <select id="articleCategory">
+        <option value="testing">测试相关</option>
+        <option value="tech">技术文章</option>
+        <option value="tool">工具使用</option>
+        <option value="other">其他</option>
+      </select>
+      <textarea id="articleNotes" placeholder="备注信息（可选）" rows="2"></textarea>
+      <div class="modal-buttons">
+        <button id="cancelArticleBtn" class="btn-secondary">取消</button>
+        <button id="confirmArticleBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量改文章分类弹窗 -->
+  <div id="bulkArticleCategoryModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>批量修改分类</h3>
+      <p class="help-text">将选中的 <span id="bulkArticleCategoryCount">0</span> 个文章修改为：</p>
+      <select id="bulkArticleCategorySelect">
+        <option value="testing">测试相关</option>
+        <option value="tech">技术文章</option>
+        <option value="tool">工具使用</option>
+        <option value="other">其他</option>
+      </select>
+      <div class="modal-buttons">
+        <button id="cancelBulkArticleCategoryBtn" class="btn-secondary">取消</button>
+        <button id="confirmBulkArticleCategoryBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑快捷方式弹窗 -->
+  <div id="addQuicklinkModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3 id="quicklinkModalTitle">添加快捷方式</h3>
+      <input type="hidden" id="quicklinkEditId">
+      <input type="text" id="quicklinkName" placeholder="名称（如：测试环境）">
+      <input type="text" id="quicklinkUrl" placeholder="链接地址（如：https://test.example.com）">
+
+      <div style="margin: 12px 0;">
+        <label style="font-size:12px;color:var(--text-secondary);">选择图标：</label>
+        <div class="emoji-grid" id="emojiPicker">
+          <!-- Emoji选项将由JS生成 -->
+        </div>
+        <input type="hidden" id="quicklinkIcon" value="🔗">
+        <div id="selectedEmoji" style="font-size:24px;text-align:center;padding:8px;">🔗</div>
+      </div>
+
+      <select id="quicklinkCategory">
+        <option value="env">🌐 测试环境</option>
+        <option value="system">🖥️ 内部系统</option>
+        <option value="doc">📚 文档</option>
+        <option value="tool">🔧 工具</option>
+        <option value="other">📁 其他</option>
+      </select>
+
+      <div class="modal-buttons">
+        <button id="cancelQuicklinkBtn" class="btn-secondary">取消</button>
+        <button id="confirmQuicklinkBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 批量改分类弹窗 -->
+  <div id="bulkCategoryModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>批量修改分类</h3>
+      <p class="help-text">将选中的 <span id="bulkCategoryCount">0</span> 个快捷方式修改为：</p>
+      <select id="bulkCategorySelect">
+        <option value="env">🌐 测试环境</option>
+        <option value="system">🖥️ 内部系统</option>
+        <option value="doc">📚 文档</option>
+        <option value="tool">🔧 工具</option>
+        <option value="other">📁 其他</option>
+      </select>
+      <div class="modal-buttons">
+        <button id="cancelBulkCategoryBtn" class="btn-secondary">取消</button>
+        <button id="confirmBulkCategoryBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 自定义提示弹框 -->
+  <div id="customToast" class="custom-toast">
+    <div class="toast-content">
+      <div class="toast-icon" id="toastIcon"></div>
+      <div class="toast-message" id="toastMessage"></div>
+      <button class="toast-close" id="toastClose">&times;</button>
+    </div>
+  </div>
+
+  <!-- 自定义确认弹框 -->
+  <div id="customConfirm" class="custom-confirm">
+    <div class="confirm-content">
+      <div class="confirm-header">
+        <div class="confirm-icon" id="confirmIcon">⚠️</div>
+        <h3 id="confirmTitle">确认操作</h3>
+      </div>
+      <div class="confirm-message" id="confirmMessage"></div>
+      <div class="confirm-buttons">
+        <button class="btn-secondary" id="confirmCancel">取消</button>
+        <button class="btn-primary" id="confirmOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选择清单弹窗 -->
+  <div id="selectChecklistModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>选择目标清单</h3>
+      <div class="select-checklist-options">
+        <label class="radio-option">
+          <input type="radio" name="checklistOption" value="new" checked>
+          <span>创建新清单</span>
+        </label>
+        <input type="text" id="newChecklistNameInput" placeholder="新清单名称" class="full-width">
+        <label class="radio-option">
+          <input type="radio" name="checklistOption" value="existing">
+          <span>追加到已有清单</span>
+        </label>
+        <select id="existingChecklistSelect" class="full-width" disabled>
+          <option value="">-- 请选择清单 --</option>
+        </select>
+      </div>
+      <div class="modal-buttons">
+        <button id="cancelSelectChecklistBtn" class="btn-secondary">取消</button>
+        <button id="confirmSelectChecklistBtn" class="btn-primary">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI识别首次使用引导 -->
+  <div id="aiGuideModal" class="modal">
+    <div class="modal-content large">
+      <button class="modal-close-btn">&times;</button>
+      <h3>🤖 AI识别功能介绍</h3>
+      <div class="ai-guide-content">
+        <div class="ai-guide-step">
+          <h4>📋 功能说明</h4>
+          <p>AI识别功能可以自动分析当前网页，生成全面的测试点和测试方案。</p>
+        </div>
+        <div class="ai-guide-step">
+          <h4>🔑 第一步：配置API Key</h4>
+          <p>点击"API配置"展开设置，选择AI提供商，输入API Key并保存。</p>
+          <p class="help-text">支持 OpenAI、Claude、智谱AI 或自定义API</p>
+        </div>
+        <div class="ai-guide-step">
+          <h4>🎯 第二步：扫描页面</h4>
+          <p>切换到要识别的网页，选择扫描级别：</p>
+          <ul>
+            <li><strong>快速</strong>：基础功能测试点，适合简单页面</li>
+            <li><strong>标准</strong>：完整的测试方案，推荐日常使用</li>
+            <li><strong>深度</strong>：多维度深度分析，包含性能、安全等</li>
+          </ul>
+        </div>
+        <div class="ai-guide-step">
+          <h4>📥 第三步：使用测试点</h4>
+          <p>扫描完成后，可以：</p>
+          <ul>
+            <li>将测试点添加到清单（必测项/建议项/全部）</li>
+            <li>复制结果到剪贴板</li>
+            <li>查看多维度分析和风险提示</li>
+          </ul>
+        </div>
+        <div class="ai-guide-tip">
+          💡 提示：历史记录可以方便地查看之前的扫描结果
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="closeGuideBtn" class="btn-primary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帮助指引弹窗 -->
+  <div id="helpModal" class="modal">
+    <div class="modal-content help-modal-content">
+      <button class="modal-close-btn">&times;</button>
+      <h3>📖 测试知识库 - 操作指引</h3>
+      <div class="help-content">
+        <div class="help-section">
+          <h4>📋 测试清单</h4>
+          <p>• 勾选测试项标记完成状态，再次点击可取消勾选</p>
+          <p>• 点击清单卡片展开/收起测试项列表</p>
+          <p>• 使用"快速添加"功能可在清单末尾追加新测试项</p>
+          <p>• 支持批量选择测试项进行删除操作</p>
+          <p>• 可按分类筛选查看不同模块的测试清单</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🐛 Bug模式</h4>
+          <p>• 收集常见Bug及其解决方案，方便快速查阅</p>
+          <p>• 每个Bug包含描述、典型案例和解决方案</p>
+          <p>• 可按分类筛选查看不同类型的Bug模式</p>
+        </div>
+
+        <div class="help-section">
+          <h4>💡 测试技巧</h4>
+          <p>• 收录各类测试技巧和最佳实践</p>
+          <p>• 包含网络测试、调试技巧、自动化测试等内容</p>
+          <p>• 点击技巧卡片可展开查看详细内容</p>
+        </div>
+
+        <div class="help-section">
+          <h4>✅ 待办事项</h4>
+          <p>• 管理测试相关的待办任务</p>
+          <p>• 支持设置优先级（高/中/低）和截止日期</p>
+          <p>• 完成的待办会自动归档，可随时清空</p>
+        </div>
+
+        <div class="help-section">
+          <h4>📰 文章收藏</h4>
+          <p>• 收藏有价值的测试文章和技术文档</p>
+          <p>• 可添加分类和笔记备注</p>
+          <p>• 支持批量管理和搜索功能</p>
+          <p>• 点击浏览器右上角插件图标可快速添加当前页面</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🔗 快捷方式</h4>
+          <p>• 收藏常用的测试环境和内部系统链接</p>
+          <p>• 一键打开测试环境，无需手动输入网址</p>
+          <p>• 支持分类管理，方便快速切换</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🌐 测试环境</h4>
+          <p>• 管理各测试环境的URL和账号信息</p>
+          <p>• 支持快速打开环境链接</p>
+          <p>• 可记录账号、密码等备注信息</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🔧 工具箱</h4>
+          <p>• <strong>数据生成器</strong>：快速生成手机号、身份证、邮箱等测试数据</p>
+          <p>• <strong>元素选择器</strong>：获取页面元素的CSS选择器和XPath</p>
+          <p>• <strong>表单分析</strong>：分析页面表单字段</p>
+          <p>• <strong>计时器</strong>：测试耗时记录工具</p>
+        </div>
+
+        <div class="help-section">
+          <h4>🤖 AI识别</h4>
+          <p>• AI自动分析当前页面，识别测试点和潜在问题</p>
+          <p>• 支持标准扫描和深度扫描两种模式</p>
+          <p>• 可将识别结果直接添加到测试清单</p>
+          <p>• 扫描历史记录，方便追溯</p>
+        </div>
+
+        <div class="help-section">
+          <h4>☁️ 数据同步</h4>
+          <p>• 支持导出/导入数据，方便跨设备迁移</p>
+          <p>• 可将数据保存到笔记平台（语雀等）</p>
+          <p>• 支持Gitee云端备份，数据安全有保障</p>
+        </div>
+
+        <div class="help-section">
+          <h4>💾 数据管理</h4>
+          <p>• 所有数据保存在浏览器本地，安全私密</p>
+          <p>• 定期使用"导出数据"功能进行备份</p>
+          <p>• 更换浏览器时可通过"导入数据"恢复</p>
+        </div>
+
+        <div class="help-shortcuts">
+          <h4>⌨️ 快捷操作</h4>
+          <ul>
+            <li><strong>Ctrl/Cmd + K</strong> - 快速聚焦搜索框</li>
+            <li><strong>ESC</strong> - 关闭弹窗</li>
+            <li><strong>点击标题栏logo</strong> - 快速返回首页</li>
+          </ul>
+        </div>
+
+        <div class="help-tip">
+          💡 <strong>小贴士</strong>：使用侧边栏模式（右键点击图标）可更高效地管理测试数据！
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="closeHelpBtn" class="btn-primary">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=2.9"></script>
+  <script src="utils.js?v=2.9"></script>
+  <script src="secure-storage.js?v=2.9"></script>
+  <script src="error-handler.js?v=2.9"></script>
+  <script src="module-loader.js?v=2.9"></script>
+  <script src="checklist-manager.js?v=2.9"></script>
+  <script src="bug-manager.js?v=2.9"></script>
+  <script src="tip-manager.js?v=2.9"></script>
+  <script src="environment-manager.js?v=2.9"></script>
+  <script src="sync.js?v=2.9"></script>
+  <script src="ai.js?v=3.2"></script>
+  <script src="gitee-storage.js?v=2.9"></script>
+  <script src="note-adapters.js?v=2.9"></script>
+  <!-- 新拆分的模块 -->
+  <script src="article-manager.js?v=2.9"></script>
+  <script src="todo-manager.js?v=2.9"></script>
+  <script src="quicklink-manager.js?v=2.9"></script>
+  <script src="ui-manager.js?v=2.9"></script>
+  <script src="tool-manager.js?v=2.9"></script>
+  <script src="modal-manager.js?v=2.9"></script>
+  <script src="popup.js?v=2.9"></script>
+</body>
+</html>

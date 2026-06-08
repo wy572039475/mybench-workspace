@@ -1,0 +1,47 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true,
+    "webextensions": true
+  },
+  "extends": "eslint:recommended",
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "rules": {
+    "indent": ["warn", 2],
+    "linebreak-style": ["error", "unix"],
+    "quotes": ["warn", "single"],
+    "semi": ["warn", "always"],
+    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+    "no-console": "off"
+  },
+  "globals": {
+    "chrome": "readonly",
+    "appData": "writable",
+    "defaultData": "readonly",
+    "categoryMap": "readonly",
+    "Toast": "readonly",
+    "Confirm": "readonly",
+    "ChecklistManager": "readonly",
+    "BugManager": "readonly",
+    "TipManager": "readonly",
+    "EnvironmentManager": "readonly",
+    "ArticleManager": "readonly",
+    "TodoManager": "readonly",
+    "QuicklinkManager": "readonly",
+    "UIManager": "readonly",
+    "ToolManager": "readonly",
+    "ModalManager": "readonly",
+    "currentTheme": "writable",
+    "isCompactMode": "writable",
+    "isAllExpanded": "writable",
+    "checklistExpandState": "writable",
+    "tipExpandState": "writable",
+    "selectedArticleIds": "writable",
+    "selectedQuicklinkIds": "writable",
+    "draggedItem": "writable",
+    "draggedFromChecklist": "writable"
+  }
+}

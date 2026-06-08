@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云同步配置 - 测试知识库</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+      min-width: 400px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #2196f3;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .hint a {
+      color: #2196f3;
+      text-decoration: none;
+    }
+
+    .hint a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: #2196f3;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1976d2;
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    .btn-secondary:hover {
+      background: #eee;
+    }
+
+    .btn-success {
+      background: #4caf50;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #388e3c;
+    }
+
+    .btn-danger {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #d32f2f;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .status.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      display: block;
+    }
+
+    .status.error {
+      background: #ffebee;
+      color: #c62828;
+      display: block;
+    }
+
+    .status.info {
+      background: #e3f2fd;
+      color: #1565c0;
+      display: block;
+    }
+
+    .status.warning {
+      background: #fff3e0;
+      color: #e65100;
+      display: block;
+    }
+
+    .status.hidden {
+      display: none;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: #f9f9f9;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+
+    .status-dot.connected {
+      background: #4caf50;
+    }
+
+    .status-dot.disconnected {
+      background: #f44336;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .history-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #eee;
+      border-radius: 6px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-item:hover {
+      background: #f9f9f9;
+    }
+
+    .history-date {
+      font-size: 13px;
+      color: #333;
+    }
+
+    .history-message {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .history-sha {
+      font-size: 11px;
+      color: #aaa;
+      font-family: monospace;
+    }
+
+    .backup-list {
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .backup-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      background: #f9f9f9;
+    }
+
+    .backup-name {
+      font-size: 13px;
+      color: #333;
+    }
+
+    .backup-size {
+      font-size: 11px;
+      color: #888;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ddd;
+      border-top-color: #2196f3;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background-color: #2196f3;
+    }
+
+    .toggle input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .info-card {
+      background: #e3f2fd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .info-card h3 {
+      font-size: 14px;
+      color: #1565c0;
+      margin-bottom: 8px;
+    }
+
+    .info-card ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .info-card li {
+      font-size: 13px;
+      color: #555;
+      padding: 4px 0;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .info-card li:before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #2196f3;
+    }
+
+    .info-card a {
+      color: #2196f3;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .info-card a:hover {
+      text-decoration: underline;
+    }
+
+    .info-card code {
+      background: rgba(33, 150, 243, 0.1);
+      color: #1976d2;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>☁️ 云同步配置</h1>
+
+    <!-- 连接状态 -->
+    <div class="connection-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">未连接</span>
+    </div>
+
+    <!-- 状态消息 -->
+    <div class="status" id="statusMessage"></div>
+
+    <!-- Gitee 配置 -->
+    <div class="section" id="configSection">
+      <div class="section-title">Gitee 仓库配置</div>
+
+      <div class="info-card">
+        <h3>如何获取 Gitee Token？</h3>
+        <ul>
+          <li>访问 <a href="https://gitee.com" target="_blank">gitee.com</a> 并登录</li>
+          <li>点击右上角头像 → 设置 → 私人令牌 → 生成新令牌</li>
+          <li>勾选权限：<code>projects</code> 和 <code>repository</code></li>
+          <li>复制生成的 Token（请妥善保管）</li>
+        </ul>
+      </div>
+
+      <div class="form-group">
+        <label for="token">个人访问令牌 (Token)</label>
+        <input type="password" id="token" placeholder="请输入 Gitee Token">
+      </div>
+
+      <div class="form-group">
+        <label for="owner">仓库所有者</label>
+        <input type="text" id="owner" placeholder="你的 Gitee 用户名">
+      </div>
+
+      <div class="form-group">
+        <label for="repo">仓库名称</label>
+        <input type="text" id="repo" placeholder="已有仓库名称，或输入新仓库名称自动创建">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="testBtn">测试连接</button>
+        <button class="btn-success" id="createRepoBtn">创建新仓库</button>
+      </div>
+    </div>
+
+    <!-- 自动同步设置 -->
+    <div class="section">
+      <div class="section-title">自动同步</div>
+      <div class="toggle-group">
+        <label class="toggle">
+          <input type="checkbox" id="autoSyncToggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label">数据修改时自动备份到云端</span>
+      </div>
+    </div>
+
+    <!-- 手动操作 -->
+    <div class="section">
+      <div class="section-title">手动操作</div>
+      <div class="btn-row">
+        <button class="btn-primary" id="backupBtn">💾 备份到云端</button>
+        <button class="btn-secondary" id="restoreBtn">📥 从云端恢复</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="historyBtn">📜 查看历史版本</button>
+        <button class="btn-secondary" id="backupsBtn">🗂️ 管理备份</button>
+      </div>
+    </div>
+
+    <!-- 云端数据状态 -->
+    <div class="section" id="cloudStatusSection" style="display: none;">
+      <div class="section-title">云端数据状态</div>
+      <div id="cloudStatusContent"></div>
+    </div>
+
+    <!-- 操作确认 -->
+    <div class="section" id="confirmSection" style="display: none;">
+      <div class="section-title">确认操作</div>
+      <div id="confirmContent"></div>
+      <div class="btn-row">
+        <button class="btn-danger" id="confirmBtn">确认执行</button>
+        <button class="btn-secondary" id="cancelBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="gitee-storage.js"></script>
+  <script src="cloud-sync.js"></script>
+</body>
+</html>
